@@ -164,8 +164,7 @@ const profileSchema = new mongoose.Schema({
 });
 
 // Indexes for better query performance
-profileSchema.index({ user: 1 });
-profileSchema.index({ idNumber: 1 });
+// Note: user and idNumber indexes are automatically created by unique: true
 profileSchema.index({ status: 1 });
 
 // Calculate age from birthday
