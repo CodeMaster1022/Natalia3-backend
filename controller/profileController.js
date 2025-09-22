@@ -247,20 +247,59 @@ const uploadPhoto = async (req, res) => {
       });
     }
 
-    // Update photo path (assuming file is saved in uploads/profiles/)
-    const photoUrl = `/uploads/profiles/${req.file.filename}`;
-    profile.photo = photoUrl;
+    // Import Cloudinary upload function
+    const { uploadToCloudinary, deleteFromCloudinary } = require('../config/cloudinary');
+
+    // If profile already has a photo, delete the old one from Cloudinary
+    if (profile.photo && profile.photoPublicId) {
+      try {
+        await deleteFromCloudinary(profile.photoPublicId);
+      } catch (deleteError) {
+        console.error('Error deleting old photo:', deleteError);
+        // Continue with upload even if delete fails
+      }
+    }
+
+    // Upload new photo to Cloudinary
+    const cloudinaryResult = await uploadToCloudinary(req.file, {
+      public_id: `profile_${userId}_${Date.now()}`
+    });
+
+    // Update profile with Cloudinary URL and public ID
+    profile.photo = cloudinaryResult.url;
+    profile.photoPublicId = cloudinaryResult.publicId; // Store for future deletion
     await profile.save();
+
+    // Clean up temporary file
+    const fs = require('fs');
+    if (fs.existsSync(req.file.path)) {
+      fs.unlinkSync(req.file.path);
+    }
 
     res.json({
       success: true,
       message: 'Photo uploaded successfully',
       data: {
-        photoUrl
+        photoUrl: cloudinaryResult.url,
+        photoDetails: {
+          width: cloudinaryResult.width,
+          height: cloudinaryResult.height,
+          format: cloudinaryResult.format,
+          size: cloudinaryResult.bytes
+        }
       }
     });
   } catch (error) {
     console.error('Upload photo error:', error);
+    
+    // Clean up temporary file in case of error
+    if (req.file && req.file.path) {
+      const fs = require('fs');
+      if (fs.existsSync(req.file.path)) {
+        fs.unlinkSync(req.file.path);
+      }
+    }
+
     res.status(500).json({
       success: false,
       message: 'Server error while uploading photo'

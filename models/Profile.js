@@ -116,11 +116,16 @@ const profileSchema = new mongoose.Schema({
     validate: {
       validator: function(v) {
         if (!v) return true; // Allow empty values
-        // Validate URL format or file path
-        return /^(https?:\/\/.*\.(jpg|jpeg|png|gif|webp|svg))|(\/.*\.(jpg|jpeg|png|gif|webp|svg))$/i.test(v);
+        // Validate URL format (including Cloudinary URLs) or local file path
+        return /^(https?:\/\/.*\.(jpg|jpeg|png|gif|webp|svg))|(https?:\/\/res\.cloudinary\.com\/.*\/)|(\/.*\.(jpg|jpeg|png|gif|webp|svg))$/i.test(v);
       },
       message: 'Please provide a valid photo URL or file path (jpg, jpeg, png, gif, webp, svg)'
     }
+  },
+  photoPublicId: {
+    type: String,
+    trim: true,
+    // Store Cloudinary public ID for deletion purposes
   },
   legalGuardian: [legalGuardianSchema], // Array of legal guardians
   // Social media links
