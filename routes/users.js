@@ -50,7 +50,8 @@ router.get('/', [
     if (req.query.role) filter.role = req.query.role;
     if (req.query.search) {
       filter.$or = [
-        { username: { $regex: req.query.search, $options: 'i' } },
+        { firstname: { $regex: req.query.search, $options: 'i' } },
+        { lastname: { $regex: req.query.search, $options: 'i' } },
         { email: { $regex: req.query.search, $options: 'i' } }
       ];
     }

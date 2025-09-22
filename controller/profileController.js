@@ -7,7 +7,7 @@ const getProfile = async (req, res) => {
     const userId = req.user._id;
 
     // Find profile by user ID
-    const profile = await Profile.findOne({ user: userId }).populate('user', 'username email');
+    const profile = await Profile.findOne({ user: userId }).populate('user', 'firstname lastname email');
 
     if (!profile) {
       return res.status(404).json({
@@ -84,7 +84,7 @@ const createProfile = async (req, res) => {
     await User.findByIdAndUpdate(userId, { profile: profile._id });
 
     // Populate user data before returning
-    await profile.populate('user', 'username email');
+    await profile.populate('user', 'firstname lastname email');
 
     res.status(201).json({
       success: true,
@@ -166,7 +166,7 @@ const updateProfile = async (req, res) => {
     await profile.save();
 
     // Populate user data before returning
-    await profile.populate('user', 'username email');
+    await profile.populate('user', 'firstname lastname email');
 
     res.json({
       success: true,

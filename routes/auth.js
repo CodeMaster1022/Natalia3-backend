@@ -17,11 +17,17 @@ const generateToken = (userId) => {
 
 // Register route
 router.post('/register', [
-  body('username')
-    .isLength({ min: 3, max: 30 })
-    .withMessage('Username must be between 3 and 30 characters')
-    .matches(/^[a-zA-Z0-9_]+$/)
-    .withMessage('Username can only contain letters, numbers, and underscores'),
+  body('firstname')
+    .isLength({ min: 2, max: 50 })
+    .withMessage('First name must be between 2 and 50 characters')
+    .matches(/^[a-zA-Z\s'-]+$/)
+    .withMessage('First name can only contain letters, spaces, hyphens, and apostrophes'),
+  
+  body('lastname')
+    .isLength({ min: 2, max: 50 })
+    .withMessage('Last name must be between 2 and 50 characters')
+    .matches(/^[a-zA-Z\s'-]+$/)
+    .withMessage('Last name can only contain letters, spaces, hyphens, and apostrophes'),
   
   body('email')
     .isEmail()
@@ -50,24 +56,22 @@ router.post('/register', [
       });
     }
 
-    const { username, email, password, role = 'user' } = req.body;
+    const { firstname, lastname, email, password, role = 'user' } = req.body;
 
     // Check if user already exists
-    const existingUser = await User.findOne({
-      $or: [{ username }, { email }]
-    });
+    const existingUser = await User.findOne({ email });
 
     if (existingUser) {
-      const field = existingUser.username === username ? 'Username' : 'Email';
       return res.status(409).json({
         success: false,
-        message: `${field} already exists`
+        message: 'Email already exists'
       });
     }
 
     // Create new user
     const user = new User({
-      username,
+      firstname,
+      lastname,
       email,
       password,
       role,
@@ -98,11 +102,12 @@ router.post('/register', [
   }
 });
 
-// Login route - Updated to allow username OR email
+// Login route - Updated to use email only
 router.post('/login', [
-  body('username')
-    .notEmpty()
-    .withMessage('Username or email is required'),
+  body('email')
+    .isEmail()
+    .normalizeEmail()
+    .withMessage('Please provide a valid email address'),
   
   body('password')
     .notEmpty()
@@ -119,17 +124,15 @@ router.post('/login', [
       });
     }
 
-    const { username, password } = req.body;
+    const { email, password } = req.body;
 
-    // Find user by username OR email
-    const user = await User.findOne({
-      $or: [{ username }, { email: username }]
-    });
+    // Find user by email
+    const user = await User.findOne({ email });
     
     if (!user) {
       return res.status(401).json({
         success: false,
-        message: 'Invalid username/email or password'
+        message: 'Invalid email or password'
       });
     }
 
@@ -147,7 +150,7 @@ router.post('/login', [
     if (!isPasswordValid) {
       return res.status(401).json({
         success: false,
-        message: 'Invalid username/email or password'
+        message: 'Invalid email or password'
       });
     }
 
