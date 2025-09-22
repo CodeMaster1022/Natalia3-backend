@@ -43,6 +43,10 @@ const userSchema = new mongoose.Schema({
   isActive: {
     type: Boolean,
     default: true
+  },
+  profile: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Profile'
   }
 }, {
   timestamps: true
@@ -79,6 +83,11 @@ userSchema.methods.comparePassword = async function(candidatePassword) {
 userSchema.methods.updateLastLogin = async function() {
   this.lastLogin = new Date();
   return await this.save();
+};
+
+// Get user with profile data
+userSchema.methods.getWithProfile = async function() {
+  return await this.populate('profile');
 };
 
 // Hide sensitive information when converting to JSON
