@@ -48,9 +48,7 @@ const userSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Index for better query performance
-userSchema.index({ username: 1 });
-userSchema.index({ email: 1 });
+// Index for better query performance (username and email indexes are automatically created by unique: true)
 userSchema.index({ status: 1 });
 
 // Hash password before saving

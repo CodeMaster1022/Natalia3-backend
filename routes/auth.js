@@ -98,11 +98,11 @@ router.post('/register', [
   }
 });
 
-// Login route
+// Login route - Updated to allow username OR email
 router.post('/login', [
   body('username')
     .notEmpty()
-    .withMessage('Username is required'),
+    .withMessage('Username or email is required'),
   
   body('password')
     .notEmpty()
@@ -121,13 +121,15 @@ router.post('/login', [
 
     const { username, password } = req.body;
 
-    // Find user by username
-    const user = await User.findOne({ username });
+    // Find user by username OR email
+    const user = await User.findOne({
+      $or: [{ username }, { email: username }]
+    });
     
     if (!user) {
       return res.status(401).json({
         success: false,
-        message: 'Invalid username or password'
+        message: 'Invalid username/email or password'
       });
     }
 
@@ -145,7 +147,7 @@ router.post('/login', [
     if (!isPasswordValid) {
       return res.status(401).json({
         success: false,
-        message: 'Invalid username or password'
+        message: 'Invalid username/email or password'
       });
     }
 
